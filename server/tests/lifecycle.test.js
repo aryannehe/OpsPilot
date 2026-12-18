@@ -73,6 +73,34 @@ describe('RBAC', () => {
   });
 });
 
+describe('role management', () => {
+  test('admin can promote an engineer and demote another admin', async () => {
+    const promoted = await request(app).patch(`/api/users/${other.user._id}/role`).set(admin.auth).send({ role: 'admin' });
+    expect(promoted.status).toBe(200);
+    expect(promoted.body.data.role).toBe('admin');
+    const demoted = await request(app).patch(`/api/users/${other.user._id}/role`).set(admin.auth).send({ role: 'engineer' });
+    expect(demoted.status).toBe(200);
+    expect(demoted.body.data.role).toBe('engineer');
+  });
+
+  test('a promoted user gets admin rights on the next request without a new token', async () => {
+    expect((await request(app).get('/api/users').set(other.auth)).status).toBe(403);
+    await request(app).patch(`/api/users/${other.user._id}/role`).set(admin.auth).send({ role: 'admin' });
+    expect((await request(app).get('/api/users').set(other.auth)).status).toBe(200);
+  });
+});
+
+describe('concurrency', () => {
+  test('two simultaneous transitions: exactly one wins, the other gets 409, one audit entry', async () => {
+    const [a, b] = await Promise.all([setStatus(eng, { status: 'investigating' }), setStatus(admin, { status: 'investigating' })]);
+    const statuses = [a.status, b.status].sort();
+    expect(statuses).toEqual([200, 409]);
+    const loser = a.status === 409 ? a : b;
+    expect(['STALE_STATUS', 'INVALID_TRANSITION']).toContain(loser.body.error.code);
+    expect(await ActivityLog.countDocuments({ incidentId: incident._id, action: 'status_changed' })).toBe(1);
+  });
+});
+
 describe('state machine over HTTP', () => {
   test('invalid transition open -> resolved -> 409', async () => {
     const res = await setStatus(eng, { status: 'resolved', rootCause: 'x', resolution: 'y' });
