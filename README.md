@@ -107,6 +107,7 @@ Incidents are assigned resolution targets according to their severity.
 - View documented root causes.
 - Access resolution procedures.
 - Reuse knowledge from historical incidents.
+- Similar past incidents suggested while reporting a new one (weighted MongoDB text index, no ML).
 
 ### Dashboard and Analytics
 - Total open incidents.
