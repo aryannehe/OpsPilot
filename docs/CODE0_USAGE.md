@@ -2,7 +2,7 @@
 
 Code0 ("CodeZero AI IDE", publisher **Frigga Labs**, extension id `frigga.code0`) is Frigga's VS Code extension for understanding a codebase: a repository/code graph, function tracing, a task planner, chat that knows the repository, and Git history/blame.
 
-This file is the running record of how it was used on OpsPilot. **Each activity's "What Code0 showed" and "Outcome" are filled in only from a real Code0 session, with a screenshot saved under `screenshots/code0/`.** Activities 1, 2 and 5 were done on 2026-12-18 with the repository indexed at commit `40c81c0`. Activities 3 and 4 need Code0 Chat and are still pending.
+This file is the running record of how it was used on OpsPilot. **Each activity's "What Code0 showed" and "Outcome" are filled in only from a real Code0 session, with a screenshot saved under `screenshots/code0/`.** Activities 1, 2, 3 and 5 were done on 2026-12-18 with the repository indexed at commit `40c81c0`. Activity 4 (Chat) is still pending.
 
 ## Setup record
 
@@ -52,15 +52,17 @@ This file is the running record of how it was used on OpsPilot. **Each activity'
 - **Outcome:** route wiring confirmed. Admin-only routes (`assign`, `delete`) are guarded by `requireRole` at the route level, and status changes are guarded in the service.
 - **Evidence:** `screenshots/code0/02-routes-trace.jpg`
 
-## Activity 3: Dependency analysis before a refactor ⏳ pending (needs Code0 Chat)
+## Activity 3: Dependency analysis before changing SLA logic ✅ done
 
-- **Task:** Before changing how SLA is computed (for example, adding business-hours SLAs), find every place that depends on `computeSlaDueAt` and on the breach rule.
-- **Code0 feature / prompt:** `CodeZero: Graph` centred on `services/sla.js`, then Chat: *"What would be affected if computeSlaDueAt changed its signature? Where else is the SLA breach condition implemented?"*
-- **Verify against:** callers are `incidentService.create`, `incidentService.update` and `seed/seed.js`. The breach rule is implemented three times on purpose (the `Incident` virtual, `incidentService.buildFilter`, and the `dashboardService` `$facet`); see PROJECT_DOCUMENTATION §6.3.
-- **What Code0 showed:** _to fill in_
-- **What I verified:** _to fill in_
-- **Outcome:** _to fill in (for example: extract the breach `$match` into one shared helper)_
-- **Evidence:** `screenshots/code0/03-sla-dependencies.png`
+- **Task:** Before changing how SLA deadlines are computed (for example, business-hours SLAs), find everything that depends on `computeSlaDueAt` and every place the breach rule is implemented.
+- **Code0 feature / prompt:** Chat (Copilot provider, Code-Zero agent): *"What would be affected if computeSlaDueAt in services/sla.js changed its signature? Where else is the SLA breach condition implemented?"* Code0 ran read-only commands (`git status`, `Get-Content`, `rg`), each approved by hand, and answered in 1m 11s.
+- **What Code0 showed:**
+  - Three production call sites: incident creation (`incidentService.js:120`, uses the default start time), severity updates (`incidentService.js:145`, passes the original `createdAt`) and seeding (`seed.js:133`, passes a historical `createdAt`). The unit tests call it with one and two arguments.
+  - Existing incidents store `slaDueAt`, so changing the signature alone would **not** recalculate deadlines already saved. A data migration would be needed.
+  - The breach rule lives in **four** places: `models/Incident.js:31-34` (the `slaBreached` virtual), `services/incidentService.js:70-75` (the `breached=true` filter), `services/dashboardService.js:28-34` (dashboard counts; the compliance calculation is at line 52) and `services/knowledgeBaseService.js:9` (the knowledge-base breach flag).
+- **What was verified independently:** `grep -rn computeSlaDueAt` and reading each cited line. Every file and line number was correct.
+- **Outcome:** Code0 was **more complete than the project docs**, which listed three breach implementations and missed the knowledge-base one and the compliance calculation. PROJECT_DOCUMENTATION §6.3 was corrected. The migration point about stored `slaDueAt` values was added to the docs as a constraint on any future SLA change. Pulling the breach rule into one shared helper is noted as the next refactor, and not done now because all four copies are covered by tests and agree.
+- **Evidence:** `screenshots/code0/03-sla-dependencies.jpg`
 
 ## Activity 4: Debugging an RBAC question ⏳ pending (needs Code0 Chat)
 

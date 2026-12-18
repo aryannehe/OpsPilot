@@ -255,7 +255,7 @@ slaDueAt  = reportedAt + SLA_HOURS[severity] × 3,600,000 ms
 
 ### 6.3 SLA breach detection
 
-The same definition is used in three places, so the list badge, the "breached" filter and the dashboard count always agree:
+The same definition is used in four places, so the list badge, the "breached" filter, the dashboard count and the knowledge base always agree (a Code0 dependency analysis found the fourth; see CODE0_USAGE.md activity 3):
 
 ```
 breached = (status ∈ {open, investigating, identified} AND now > slaDueAt)
@@ -267,6 +267,11 @@ breached = (status ∈ {open, investigating, identified} AND now > slaDueAt)
 | `Incident` virtual `slaBreached` | JavaScript on each document |
 | `buildFilter({breached:true})` | Mongo `$or` with `$expr: { $gt: ['$resolvedAt', '$slaDueAt'] }` |
 | Dashboard `$facet.breached` | the same `$match` inside the aggregation |
+| `knowledgeBaseService` `shape()` | resolved-only form: `resolvedAt > slaDueAt` (KB entries are always resolved) |
+
+The dashboard's SLA compliance rate uses the inverse (`resolvedAt <= slaDueAt`, `dashboardService.js` line 52).
+
+**Constraint for future SLA changes:** `slaDueAt` is stored when an incident is created, so changing how deadlines are computed doesn't affect incidents that already exist. A migration would have to recompute them.
 
 ### 6.4 Dashboard aggregation
 `server/src/services/dashboardService.js`

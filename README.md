@@ -389,7 +389,7 @@ The objective is to use AI assistance to improve development efficiency while in
 |---|---|---|---|---|
 | 1 | Check the layered module structure | **Graph → Modules**: 18 modules, 32 edges; `routes→controllers→services→models`, no controller→models edge | Listed every `require` per folder; matched the graph edge for edge | Layering confirmed. Code0 surfaced `middleware→models` (auth loads the user per request), which is intentional and was kept |
 | 2 | Trace the incident request flow | **Functions**: detected Express, 13 features, 10 routes; routes go through `auth`, `requireRole`, `validate`, Joi validators, controllers | `incidentRoutes.js` imports match the trace exactly; service-level guards checked with `tests/lifecycle.test.js` | Route guards confirmed. Found that the trace stops at controllers, so business rules still need tests (they have them) |
-| 3 | Dependency analysis before changing SLA logic | Chat | — | ⏳ pending |
+| 3 | Dependency analysis before changing SLA logic | **Chat**: 3 call sites of `computeSlaDueAt` (`incidentService.js:120`, `:145`, `seed.js:133`); breach rule in **4** places; stored `slaDueAt` won't recalculate on a signature change | `grep` plus reading every cited line: all correct | Code0 found 4 breach implementations where the docs listed 3; docs corrected and the migration constraint recorded |
 | 4 | Debug "can an engineer change someone else's incident?" | Chat | — | ⏳ pending |
 | 5 | Review the fix for untested paths | **Git Tree**: commit `5b2a08f`, 1 file, +28/−0, tests only | `npm test`: 58/58 passing (was 55) | Concurrency race and role changes now covered; `LAST_ADMIN` accepted as unreachable defensive code |
 
