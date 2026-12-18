@@ -29,11 +29,14 @@ export default function ReportIncident() {
   // Suggest past resolved incidents that look like this one, while the user types.
   const draft = useDebounce(`${form.title} ${form.description}`.trim(), 500);
   useEffect(() => {
-    if (draft.length < 8) { setSimilar([]); return; }
+    if (draft.length < 8) return undefined;
     let live = true;
     kbApi.similar(draft).then((r) => live && setSimilar(r.data)).catch(() => {});
     return () => { live = false; };
   }, [draft]);
+
+  // Hide stale suggestions once the draft is cleared, without an extra render.
+  const shownSimilar = draft.length >= 8 ? similar : [];
 
   const set = (k) => (e) => setForm({ ...form, [k]: e.target.value });
 
@@ -95,11 +98,11 @@ export default function ReportIncident() {
         <aside className="card h-fit p-5">
           <h2 className="font-medium">Similar past incidents</h2>
           <p className="mb-3 text-xs text-slate-500">Resolved incidents that match what you are typing.</p>
-          {similar.length === 0 ? (
+          {shownSimilar.length === 0 ? (
             <p className="text-sm text-slate-400">Start typing a title and description to see matches.</p>
           ) : (
             <ul className="space-y-3">
-              {similar.map((s) => (
+              {shownSimilar.map((s) => (
                 <li key={s._id} className="rounded-lg border border-slate-200 p-3">
                   <div className="flex items-start justify-between gap-2">
                     <Link to={`/incidents/${s._id}`} className="text-sm font-medium hover:text-indigo-600">{s.title}</Link>
