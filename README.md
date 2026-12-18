@@ -385,13 +385,13 @@ The objective is to use AI assistance to improve development efficiency while in
 
 ### Documented Development Activities
 
-| No. | Development Activity | Verification |
-|---|---|---|
-| 1 | Project architecture and folder organisation | Reviewed separation of concerns and module responsibilities |
-| 2 | REST API development | Verified endpoints, request validation and response handling |
-| 3 | MongoDB schema and database integration | Tested database operations and schema constraints |
-| 4 | JWT authentication and role-based access | Verified token handling and access restrictions |
-| 5 | Testing, debugging and refactoring | Executed test cases and independently validated fixes |
+| No. | Task | Code0 feature used | What I verified independently | Outcome |
+|---|---|---|---|---|
+| 1 | Check the layered module structure (routes → controllers → services → models) | Graph + Chat | Each controller only calls one service function | _fill in after session_ |
+| 2 | Trace "change incident status" from route to DB write and audit log | Functions (tracing) + Chat | Each guard (403 / 409 / 400 / 409 stale) has a test in `tests/lifecycle.test.js` | _fill in after session_ |
+| 3 | Dependency analysis before changing SLA logic | Graph on `services/sla.js` + Chat | Callers of `computeSlaDueAt`, and the 3 places the breach rule lives | _fill in after session_ |
+| 4 | Debug the RBAC question "can an engineer change someone else's incident?" | Chat | Reproduced the 403 with the demo engineer account | _fill in after session_ |
+| 5 | Find untested code paths | Tasks / Chat | Compared against `npx jest --coverage` | _fill in after session_ |
 
 Code0 (`frigga.code0`, v2.3.5) is installed, and the repo recommends it via `.vscode/extensions.json`. Each activity is mapped to a Code0 feature (Graph, Functions tracing, Tasks, Chat) and to the exact files and tests to verify its answer against.
 
