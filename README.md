@@ -387,11 +387,13 @@ The objective is to use AI assistance to improve development efficiency while in
 
 | No. | Task | Code0 feature used | What I verified independently | Outcome |
 |---|---|---|---|---|
-| 1 | Check the layered module structure (routes → controllers → services → models) | Graph + Chat | Each controller only calls one service function | _fill in after session_ |
-| 2 | Trace "change incident status" from route to DB write and audit log | Functions (tracing) + Chat | Each guard (403 / 409 / 400 / 409 stale) has a test in `tests/lifecycle.test.js` | _fill in after session_ |
-| 3 | Dependency analysis before changing SLA logic | Graph on `services/sla.js` + Chat | Callers of `computeSlaDueAt`, and the 3 places the breach rule lives | _fill in after session_ |
-| 4 | Debug the RBAC question "can an engineer change someone else's incident?" | Chat | Reproduced the 403 with the demo engineer account | _fill in after session_ |
-| 5 | Find untested code paths | Tasks / Chat | Compared against `npx jest --coverage` | _fill in after session_ |
+| 1 | Check the layered module structure | **Graph → Modules**: 18 modules, 32 edges; `routes→controllers→services→models`, no controller→models edge | Listed every `require` per folder; matched the graph edge for edge | Layering confirmed. Code0 surfaced `middleware→models` (auth loads the user per request), which is intentional and was kept |
+| 2 | Trace the incident request flow | **Functions**: detected Express, 13 features, 10 routes; routes go through `auth`, `requireRole`, `validate`, Joi validators, controllers | `incidentRoutes.js` imports match the trace exactly; service-level guards checked with `tests/lifecycle.test.js` | Route guards confirmed. Found that the trace stops at controllers, so business rules still need tests (they have them) |
+| 3 | Dependency analysis before changing SLA logic | Chat | — | ⏳ pending |
+| 4 | Debug "can an engineer change someone else's incident?" | Chat | — | ⏳ pending |
+| 5 | Review the fix for untested paths | **Git Tree**: commit `5b2a08f`, 1 file, +28/−0, tests only | `npm test`: 58/58 passing (was 55) | Concurrency race and role changes now covered; `LAST_ADMIN` accepted as unreachable defensive code |
+
+Screenshots: `screenshots/code0/`. Full write-up: `docs/CODE0_USAGE.md`.
 
 Code0 (`frigga.code0`, v2.3.5) is installed, and the repo recommends it via `.vscode/extensions.json`. Each activity is mapped to a Code0 feature (Graph, Functions tracing, Tasks, Chat) and to the exact files and tests to verify its answer against.
 
