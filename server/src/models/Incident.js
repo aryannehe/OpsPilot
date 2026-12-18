@@ -8,6 +8,8 @@ const incidentSchema = new mongoose.Schema(
     title: { type: String, required: true, trim: true, minlength: 5, maxlength: 140 },
     description: { type: String, required: true, trim: true, maxlength: 5000 },
     severity: { type: String, enum: SEVERITIES, required: true },
+    // Numeric copy of severity (critical=1 ... low=4) so lists can sort by it.
+    severityRank: { type: Number, select: true },
     status: { type: String, enum: STATUSES, default: 'open' },
     service: { type: String, required: true, trim: true, lowercase: true, maxlength: 60 },
     assignee: { type: ObjectId, ref: 'User', default: null },
@@ -30,6 +32,10 @@ incidentSchema.virtual('slaBreached').get(function slaBreached() {
   if (!this.slaDueAt) return false;
   if (this.resolvedAt) return this.resolvedAt > this.slaDueAt;
   return Date.now() > this.slaDueAt.getTime();
+});
+
+incidentSchema.pre('validate', function setSeverityRank() {
+  if (this.severity) this.severityRank = SEVERITIES.indexOf(this.severity) + 1;
 });
 
 incidentSchema.index({ status: 1, severity: 1 });
