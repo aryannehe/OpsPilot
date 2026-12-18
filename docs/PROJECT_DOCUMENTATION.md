@@ -403,7 +403,7 @@ The axios instance (`client/src/api/client.js`) adds the bearer token to every r
 - bcrypt password hashing; hashes never returned.
 - JWT with expiry; user re-validated per request.
 - Role and ownership checks in the **service layer and routes**, never only in the UI.
-- Joi `stripUnknown` blocks mass assignment (`role`, `status`, `createdBy`).
+- Joi `stripUnknown` blocks mass assignment (`role`, `status`, `createdBy`). **Don't remove it:** without it, `PATCH /incidents/:id` would let anyone with edit rights change `status` and skip the assignee check and the state machine (confirmed in a Code0 security review, see CODE0_USAGE.md activity 4).
 - `helmet` security headers; CORS restricted to the configured client origin; JSON body limit 100 kB.
 - Generic 500 messages; internals logged server-side only.
 - Production start fails fast if `JWT_SECRET` is left at the default.

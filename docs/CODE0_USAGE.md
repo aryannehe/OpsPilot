@@ -2,7 +2,7 @@
 
 Code0 ("CodeZero AI IDE", publisher **Frigga Labs**, extension id `frigga.code0`) is Frigga's VS Code extension for understanding a codebase: a repository/code graph, function tracing, a task planner, chat that knows the repository, and Git history/blame.
 
-This file is the running record of how it was used on OpsPilot. **Each activity's "What Code0 showed" and "Outcome" are filled in only from a real Code0 session, with a screenshot saved under `screenshots/code0/`.** Activities 1, 2, 3 and 5 were done on 2026-12-18 with the repository indexed at commit `40c81c0`. Activity 4 (Chat) is still pending.
+This file is the running record of how it was used on OpsPilot. **Each activity's "What Code0 showed" and "Outcome" are filled in only from a real Code0 session, with a screenshot saved under `screenshots/code0/`.** All five activities were done on 2026-12-18 with the repository indexed at commit `40c81c0`.
 
 ## Setup record
 
@@ -64,16 +64,14 @@ This file is the running record of how it was used on OpsPilot. **Each activity'
 - **Outcome:** Code0 was **more complete than the project docs**, which listed three breach implementations and missed the knowledge-base one and the compliance calculation. PROJECT_DOCUMENTATION §6.3 was corrected. The migration point about stored `slaDueAt` values was added to the docs as a constraint on any future SLA change. Pulling the breach rule into one shared helper is noted as the next refactor, and not done now because all four copies are covered by tests and agree.
 - **Evidence:** `screenshots/code0/03-sla-dependencies.jpg`
 
-## Activity 4: Debugging an RBAC question ⏳ pending (needs Code0 Chat)
+## Activity 4: Debugging an RBAC question ✅ done
 
-- **Task:** Check the scenario "can an engineer change the status of an incident assigned to someone else?" and find exactly where it is blocked.
-- **Code0 feature / prompt:** Chat: *"Where is it enforced that only the assignee or an admin can change an incident's status? Is there any route that bypasses it?"*
-- **Verify against:** `incidentService.canChangeStatus`. Also check that `PATCH /incidents/:id` (field edits) uses the separate `canEdit` rule and cannot change `status`, because the Joi `update` schema has no `status` key and `stripUnknown` removes it.
-- **Reproduce:** log in as `priya@opspilot.dev` and `PATCH /api/incidents/<rahul's incident>/status` → expect 403.
-- **What Code0 showed:** _to fill in_
-- **What I verified:** _to fill in_
-- **Outcome:** _to fill in_
-- **Evidence:** `screenshots/code0/04-rbac-debug.png`
+- **Task:** Answer "can an engineer change the status of an incident that isn't theirs?" and check whether any route bypasses the rule.
+- **Code0 feature / prompt:** Chat (Copilot provider, Code-Zero agent): *"Where is it enforced that only the assignee or an admin can change an incident's status? Can any route bypass it?"* Code0 spawned its **Security Reviewer** sub-agent, which traced the HTTP paths in 1m 35s.
+- **What Code0 showed:** the rule is checked by `canChangeStatus` and enforced in `changeStatus` in `incidentService.js`, and the authenticated status route calls that service. Code0 found **no bypass**: `PATCH /incidents/:id` doesn't accept `status` because unknown fields are stripped, and creating an incident always sets the status to `open`. It also noted that existing lifecycle tests cover a non-assignee getting 403, and that it examined the local checkout, uncommitted files included.
+- **What was verified independently:** `canChangeStatus` is at `incidentService.js:31` and is called at line 190, before any transition logic. The `update` Joi schema has no `status` key, `validate.js:13` sets `stripUnknown: true`, and `create` hard-codes `status: 'open'` (line 118). The test `engineer not assigned cannot change status -> 403` exists (`lifecycle.test.js:45`).
+- **Outcome:** all of Code0's claims were confirmed and no code change was needed. Its point about field stripping is the key defence, because without `stripUnknown` the edit route *would* be a bypass. That is now called out in PROJECT_DOCUMENTATION's security notes as a guard that must not be removed.
+- **Evidence:** `screenshots/code0/04-rbac-debug.jpg`
 
 ## Activity 5: Reviewing the test-gap fix ✅ done
 
