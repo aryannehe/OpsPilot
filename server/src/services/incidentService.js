@@ -219,7 +219,7 @@ async function changeStatus(id, { status: to, rootCause, resolution }, user) {
 
   const update = { $set: set };
   if (Object.keys(unset).length) update.$unset = unset;
-  const updated = await Incident.findOneAndUpdate({ _id: incident._id, status: from }, update, { new: true });
+  const updated = await Incident.findOneAndUpdate({ _id: incident._id, status: from }, update, { returnDocument: 'after' });
   if (!updated) throw ApiError.conflict('Incident was changed by someone else. Reload and try again.', 'STALE_STATUS');
 
   await activity.log({ incidentId: incident._id, actor: user._id, action, from, to });

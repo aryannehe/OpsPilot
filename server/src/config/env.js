@@ -1,4 +1,4 @@
-require('dotenv').config();
+require('dotenv').config({ quiet: true });
 
 const env = {
   port: parseInt(process.env.PORT, 10) || 5000,
