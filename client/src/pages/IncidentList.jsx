@@ -45,9 +45,9 @@ export default function IncidentList() {
         actions={<Link to="/incidents/new" className="btn-primary">Report incident</Link>}
       />
 
-      <div className="card mb-4 grid gap-3 p-4 sm:grid-cols-2 lg:grid-cols-6">
+      <div className="card mb-4 grid gap-3 p-4 sm:grid-cols-2 lg:grid-cols-4 2xl:grid-cols-6">
         <input
-          className="input lg:col-span-2"
+          className="input sm:col-span-2"
           placeholder="Search title, description, service…"
           value={search}
           onChange={(e) => setSearch(e.target.value)}
@@ -75,7 +75,7 @@ export default function IncidentList() {
           <option value="sla">SLA deadline</option>
           <option value="updated">Recently updated</option>
         </select>
-        <label className="flex items-center gap-2 text-sm text-slate-600">
+        <label className="flex items-center gap-2 whitespace-nowrap text-sm text-slate-600">
           <input type="checkbox" checked={query.breached === 'true'} onChange={(e) => update({ breached: e.target.checked ? 'true' : '' })} />
           SLA breached only
         </label>
