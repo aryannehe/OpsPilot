@@ -9,14 +9,14 @@ npm test
 
 - **Stack:** Jest 30 + Supertest 7, against `mongodb-memory-server` running a **single-node replica set**, so the transaction used by incident delete is exercised the same way it runs on Atlas.
 - **Isolation:** each suite starts its own in-memory MongoDB. Collections are wiped after every test, so tests never depend on each other or on a local database.
-- **Result at last run:** 5 suites, **55 tests, all passing**.
+- **Result at last run:** 5 suites, **58 tests, all passing**.
 
 | Suite | What it proves |
 |---|---|
 | `unit.test.js` | Every allowed and a set of forbidden transitions in the state machine; SLA hours per severity; unknown severity throws |
 | `auth.test.js` | Register returns a token with no password hash; client cannot self-assign `admin`; duplicate email → 409; validation → 400 with per-field details; login success; wrong password and unknown email → the same 401; no token / garbage token → 401; `/me` |
 | `incidents.test.js` | Create sets `open`, SLA deadline and a `created` audit entry; invalid severity → 400; client cannot set `status`/`createdBy`; unknown id → 404, malformed id → 400; severity change re-derives SLA and is audited; non-owner edit → 403; pagination meta; `limit>100` and bad status → 400; severity/status filters and text search; `sort=severity`; `assignee=me`; `breached=true` |
-| `lifecycle.test.js` | Engineer assign/delete → 403; admin delete cascades comments and activity; unassigned engineer status change → 403; assigned engineer allowed; detail returns per-user `allowedTransitions`; non-admin user management → 403; admin self-demotion → 409; `open → resolved` → 409; resolve without root cause → 400; whitespace-only root cause → 400; full lifecycle including reopen with the exact audit sequence; closed incident cannot be edited or reassigned; comment ordering; empty comment → 400 |
+| `lifecycle.test.js` | Engineer assign/delete → 403; admin delete cascades comments and activity; unassigned engineer status change → 403; assigned engineer allowed; detail returns per-user `allowedTransitions`; non-admin user management → 403; admin self-demotion → 409; `open → resolved` → 409; resolve without root cause → 400; whitespace-only root cause → 400; full lifecycle including reopen with the exact audit sequence; closed incident cannot be edited or reassigned; admin promotes/demotes another admin; a promotion takes effect on the next request without a new token; **two simultaneous status changes: exactly one wins, the other gets 409, and only one audit entry is written**; comment ordering; empty comment → 400 |
 | `dashboard.test.js` | Exact counts by status/severity, active critical, active and all-time SLA breaches, MTTR = 180 min for a 2h and a 4h resolution, 50% SLA compliance; empty DB returns zeros/null; knowledge base excludes unresolved incidents and ranks by text match; `similar` endpoint |
 
 ### A test-harness issue worth knowing
@@ -47,6 +47,17 @@ Run `npm run seed` first. Demo accounts are in the README.
 | 16 | Users (admin) | Promote an engineer; try changing your own role | Promotion succeeds; own role selector is disabled (API also returns 409) |
 | 17 | 404 | Visit `/does-not-exist` | 404 page with link to dashboard |
 | 18 | API down | Stop the API and reload the list | Error state with "Cannot reach the server…" and a Try again button |
+
+## Bugs found and fixed
+
+| Bug | How it was found | Fix |
+|---|---|---|
+| Transition table allowed `identified → investigating`, which isn't in the specified lifecycle | Reviewing the table against the requirements | Removed; the unit tests list every allowed pair |
+| Test DB handshake failed only under Jest (`Missing required sub-document 'driver'`) | Same connection worked in plain Node | Pass the `os` runtime adapter in the test harness (see above) |
+| Mongoose 9 deprecates `{ new: true }` on `findOneAndUpdate` | Upgrade notes | `returnDocument: 'after'` |
+| Filter bar fields overlapping on medium-width screens | Browser check | Responsive grid breakpoints |
+| React lint: `useAsync` dependency list not a literal, and `setState` called synchronously in effects | `oxlint` | `loading` is derived from a request key instead of being set inside the effect |
+| Stale token after re-seeding showed a blank session | Browser console showed 401 on `/auth/me` | Client clears the token on 401 and returns to login (already handled, confirmed) |
 
 ## Verified in the browser during development
 

@@ -6,7 +6,7 @@ OpsPilot is a web-based incident management platform designed to help engineerin
 
 The platform provides structured incident lifecycle management, role-based access control, SLA monitoring, audit logging, resolution tracking and analytics to improve incident visibility and operational efficiency.
 
-> **Project Status:** Core features complete · 55 automated API tests passing
+> **Project Status:** Core features complete · 58 automated API tests passing
 
 ### Demo accounts (after `npm run seed`)
 
@@ -312,7 +312,7 @@ Run the tests from the server directory:
 npm test
 ```
 
-Current result: **5 suites, 55 tests, all passing.** No local MongoDB is needed: each suite starts an in-memory replica set.
+Current result: **5 suites, 58 tests, all passing.** No local MongoDB is needed: each suite starts an in-memory replica set.
 
 The test suite covers:
 
@@ -331,29 +331,49 @@ The test suite covers:
 
 ## 8. Screenshots and Demonstration
 
-### Application Screenshots
+Captured from the running application with the seeded demo data.
 
-Screenshots of the implemented application will be added below.
+### Dashboard
+Live counts, SLA breaches, MTTR, SLA compliance, severity/status breakdown, recent activity and engineer workload. Every card links to a pre-filtered incident list.
 
-| Dashboard | Incident Management |
+![Dashboard](screenshots/02-dashboard.jpg)
+
+### Incident list
+Full-text search, status/severity/assignee filters, sorting, pagination and red **Overdue** badges for SLA breaches.
+
+![Incident list](screenshots/03-incident-list.jpg)
+
+### Incident detail (admin)
+Only the valid next status is offered (here: *Mark cause identified*). Assignment, edit, delete, comments and the full audit timeline are on the same page.
+
+![Incident detail as admin](screenshots/04-incident-detail-admin.jpg)
+
+### Incident detail (engineer who is not the assignee)
+Role-based access: no status buttons, no edit, no delete, and no Users menu. The API enforces the same rules and returns 403.
+
+![Incident detail as engineer](screenshots/05-incident-detail-engineer-rbac.jpg)
+
+### Report incident with similar past incidents
+While you type, resolved incidents that match the text are suggested, along with their fixes.
+
+![Report incident](screenshots/06-report-similar-incidents.jpg)
+
+### Knowledge base
+Root cause and resolution of every resolved incident, ranked by text relevance.
+
+![Knowledge base](screenshots/07-knowledge-base.jpg)
+
+### User management (admin) and login
+
+| Users | Login |
 |---|---|
-| Add screenshot | Add screenshot |
+| ![Users](screenshots/08-users-admin.jpg) | ![Login](screenshots/01-login.jpg) |
 
-| Incident Details | Knowledge Base |
-|---|---|
-| Add screenshot | Add screenshot |
+### Demonstration
 
-### Live Application
+The application is demonstrated running locally (see sections 6 and 7). The demo follows one incident from report → assign → investigate → identify → resolve (with root cause) → knowledge base, then shows the dashboard numbers changing, and finally logs in as an engineer to show the role restrictions.
 
-**Application:** [Add deployed application URL]
-
-**Backend API:** [Add deployed backend URL]
-
-### Demo Video
-
-[Add 2–3 minute demonstration video link]
-
-The demonstration will cover the incident lifecycle, including reporting, assignment, investigation, resolution, knowledge base integration and dashboard updates.
+The repository also has deployment configuration (`render.yaml` for the API, `client/vercel.json` for the SPA), but the submitted version is run locally.
 
 ---
 
