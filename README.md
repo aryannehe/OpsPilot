@@ -6,7 +6,18 @@ OpsPilot is a web-based incident management platform designed to help engineerin
 
 The platform provides structured incident lifecycle management, role-based access control, SLA monitoring, audit logging, resolution tracking and analytics to improve incident visibility and operational efficiency.
 
-> **Project Status:** Under Development
+> **Project Status:** Core features complete · 55 automated API tests passing
+
+### Demo accounts (after `npm run seed`)
+
+| Role | Email | Password |
+|---|---|---|
+| Admin | `admin@opspilot.dev` | `Admin@1234` |
+| Engineer | `priya@opspilot.dev` | `Engineer@123` |
+| Engineer | `rahul@opspilot.dev` | `Engineer@123` |
+| Engineer | `sneha@opspilot.dev` | `Engineer@123` |
+
+The login page also has "Use Admin" and "Use Engineer" buttons.
 
 ---
 
@@ -140,8 +151,8 @@ All permissions are enforced on the backend rather than relying exclusively on f
 | Database | MongoDB |
 | ODM | Mongoose |
 | Authentication | JSON Web Tokens (JWT) |
-| Password Security | bcrypt |
-| API Validation | Joi / express-validator |
+| Password Security | bcrypt (via `bcryptjs`, the pure-JS implementation; same algorithm and hash format) |
+| API Validation | Joi |
 | Testing | Jest, Supertest |
 | Database Testing | MongoDB Memory Server |
 | Version Control | Git and GitHub |
@@ -222,9 +233,9 @@ Ensure the following are installed:
 ### Step 1: Clone the Repository
 
 ```bash
-git clone https://github.com/YOUR_USERNAME/opspilot.git
+git clone https://github.com/aryannehe/OpsPilot.git
 
-cd opspilot
+cd OpsPilot
 ```
 
 ### Step 2: Configure the Backend
@@ -235,7 +246,7 @@ cd server
 npm install
 ```
 
-Create a `.env` file inside the server directory.
+Create a `.env` file inside the server directory (or copy `server/.env.example`).
 
 ```env
 PORT=5000
@@ -263,11 +274,12 @@ Create a `.env` file inside the client directory.
 VITE_API_URL=http://localhost:5000/api
 ```
 
-### Step 4: Start the Backend
+### Step 4: Seed demo data and start the Backend
 
 From the server directory:
 
 ```bash
+npm run seed   # wipes OpsPilot collections and loads demo users + incidents
 npm run dev
 ```
 
@@ -298,6 +310,8 @@ Run the tests from the server directory:
 ```bash
 npm test
 ```
+
+Current result: **5 suites, 55 tests, all passing.** No local MongoDB is needed: each suite starts an in-memory replica set.
 
 The test suite covers:
 
@@ -358,6 +372,8 @@ The objective is to use AI assistance to improve development efficiency while in
 | 4 | JWT authentication and role-based access | Verified token handling and access restrictions |
 | 5 | Testing, debugging and refactoring | Executed test cases and independently validated fixes |
 
+Code0 (`frigga.code0`, v2.3.5) is installed, and the repo recommends it via `.vscode/extensions.json`. Each activity is mapped to a Code0 feature (Graph, Functions tracing, Tasks, Chat) and to the exact files and tests to verify its answer against.
+
 Detailed prompts, Code0 suggestions, independently verified changes and outcomes are documented in:
 
 `docs/CODE0_USAGE.md`
@@ -370,6 +386,8 @@ Additional technical documentation is maintained in the `docs/` directory.
 
 | Document | Description |
 |---|---|
+| `PROJECT_DOCUMENTATION.md` | Complete reference: use case, DFD, ER diagram, algorithms, connections, design decisions |
+| `DEVELOPMENT_LOG.md` | Step-by-step build log mapped to commits |
 | `architecture.md` | Application architecture and request flow |
 | `api.md` | API endpoints, sample requests and responses |
 | `testing.md` | Automated and manual testing procedures |
@@ -398,7 +416,6 @@ These limitations may be addressed in future versions.
 
 Potential future improvements include:
 
-- Similar incident recommendations.
 - Automated alert ingestion through webhooks.
 - Advanced incident trend analysis.
 - Real-time dashboard updates.
@@ -416,16 +433,22 @@ opspilot/
 │   └── React frontend
 │
 ├── server/
-│   ├── config/
-│   ├── controllers/
-│   ├── middleware/
-│   ├── models/
-│   ├── routes/
-│   ├── services/
-│   ├── utils/
+│   ├── src/
+│   │   ├── config/        env + db connection
+│   │   ├── constants/     roles, severities, statuses, SLA hours
+│   │   ├── controllers/   HTTP in/out only
+│   │   ├── middleware/    auth, requireRole, validate, errorHandler, notFound
+│   │   ├── models/        User, Incident, Comment, ActivityLog
+│   │   ├── routes/
+│   │   ├── services/      business rules, state machine, SLA, dashboard, KB
+│   │   ├── validators/    Joi schemas
+│   │   ├── seed/          demo data
+│   │   └── utils/
 │   └── tests/
 │
 ├── docs/
+│   ├── PROJECT_DOCUMENTATION.md
+│   ├── DEVELOPMENT_LOG.md
 │   ├── architecture.md
 │   ├── api.md
 │   ├── testing.md
@@ -433,6 +456,7 @@ opspilot/
 │
 ├── screenshots/
 │
+├── render.yaml        Render blueprint for the API
 ├── .gitignore
 ├── .env.example
 └── README.md
