@@ -1,0 +1,20 @@
+# Render blueprint for the API. Set MONGODB_URI, JWT_SECRET and CLIENT_URL in the dashboard.
+services:
+  - type: web
+    name: opspilot-api
+    runtime: node
+    rootDir: server
+    buildCommand: npm ci
+    startCommand: npm start
+    healthCheckPath: /api/health
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: JWT_EXPIRES_IN
+        value: 1d
+      - key: MONGODB_URI
+        sync: false
+      - key: JWT_SECRET
+        generateValue: true
+      - key: CLIENT_URL
+        sync: false
