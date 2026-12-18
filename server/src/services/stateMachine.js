@@ -11,7 +11,7 @@
 const TRANSITIONS = Object.freeze({
   open: ['investigating'],
   investigating: ['identified'],
-  identified: ['resolved', 'investigating'],
+  identified: ['resolved'],
   resolved: ['closed', 'investigating'],
   closed: [],
 });
